@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت تکالیف | LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center border-b pb-4">
+        <div>
+            <h2 class="text-xl font-bold text-gray-800">بخش تکالیف و پروژه‌ها</h2>
+            <p class="text-xs text-gray-500 mt-1">مشاهده، ایجاد و ارزیابی تکالیف درسی</p>
+        </div>
+    </div>
+
+    {% if current_user.role in ['admin', 'teacher'] %}
+    <div class="bg-amber-50 border border-amber-200 p-5 rounded-xl">
+        <h3 class="font-bold text-sm text-amber-900 mb-3"><i class="fa-solid fa-plus-circle me-1"></i> تعریف تکلیف جدید (استاد / مدیر)</h3>
+        <form method="POST" action="{{ url_for('assignments') }}" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">عنوان تکلیف:</label>
+                <input type="text" name="title" required placeholder="مثال: تمرین شماره ۳ ریاضی" class="w-full p-2.5 border rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">مهلت تحویل:</label>
+                <input type="text" name="due_date" required placeholder="مثال: ۱۴۰۴/۰۱/۲۰" class="w-full p-2.5 border rounded-lg text-sm">
+            </div>
+            <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-gray-700 mb-1">توضیحات و دستورالعمل تکلیف:</label>
+                <textarea name="description" rows="2" placeholder="توضیحات کامل تکلیف..." class="w-full p-2.5 border rounded-lg text-sm"></textarea>
+            </div>
+            <div class="md:col-span-3 text-left">
+                <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2 rounded-lg text-sm transition">
+                    ثبت و انتشار تکلیف
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="space-y-4">
+        {% for a in assignments %}
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h3 class="font-bold text-gray-800 text-base">{{ a.title }}</h3>
+                    <p class="text-xs text-gray-500 mt-1">استاد مربوطه: {{ a.teacher.full_name }} | مهلت تحویل: <span class="text-red-600 font-bold">{{ a.due_date }}</span></p>
+                </div>
+            </div>
+            <p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">{{ a.description }}</p>
+
+            <!-- Student Submission Form -->
+            {% if current_user.role == 'student' %}
+            <div class="mt-4 pt-3 border-t">
+                <h4 class="font-bold text-xs text-indigo-700 mb-2">ارسال پاسخ تکلیف:</h4>
+                <form method="POST" action="{{ url_for('submit_assignment', assignment_id=a.id) }}" enctype="multipart/form-data" class="space-y-3">
+                    <textarea name="content" rows="2" placeholder="پاسخ متنی یا توضیحات..." class="w-full p-2 border rounded-lg text-sm"></textarea>
+                    <div class="flex items-center gap-3">
+                        <input type="file" name="file" class="text-xs text-gray-500">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-1.5 rounded-lg text-xs transition">
+                            تحویل پاسخ
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Teacher/Admin View Submissions -->
+            {% if current_user.role in ['admin', 'teacher'] and a.submissions %}
+            <div class="mt-4 pt-3 border-t space-y-2">
+                <h4 class="font-bold text-xs text-gray-700">پاسخ‌های تحویل داده شده دانش‌آموزان:</h4>
+                {% for sub in a.submissions %}
+                <div class="bg-gray-50 p-3 rounded-lg border text-xs flex justify-between items-center">
+                    <div>
+                        <span class="font-bold text-gray-800">{{ sub.student.full_name }}:</span>
+                        <p class="text-gray-600 mt-1">{{ sub.content }}</p>
+                        {% if sub.file_path %}
+                        <a href="{{ url_for('download_file', filename=sub.file_path) }}" target="_blank" class="text-blue-600 font-bold underline text-[11px] mt-1 inline-block">
+                            <i class="fa-solid fa-download"></i> دریافت فایل ضممیه
+                        </a>
+                        {% endif %}
+                    </div>
+                    <form method="POST" action="{{ url_for('grade_submission', submission_id=sub.id) }}" class="flex items-center gap-2">
+                        <input type="number" step="0.5" name="grade" value="{{ sub.grade or '' }}" placeholder="نمره" class="w-16 p-1 border rounded text-center">
+                        <button type="submit" class="bg-green-600 text-white px-2 py-1 rounded text-[11px]">ثبت نمره</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400 text-sm">هیچ تکلیفی تعریف نشده است.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

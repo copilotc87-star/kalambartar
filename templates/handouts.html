@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}جزوات و فایل‌های آموزشی | LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center border-b pb-4">
+        <div>
+            <h2 class="text-xl font-bold text-gray-800">بانک جزوات و فایل‌های آموزشی</h2>
+            <p class="text-xs text-gray-500 mt-1">بارگذاری و دریافت فایل‌های درسی، PDF، اسلایدها و کدهای HTML</p>
+        </div>
+    </div>
+
+    {% if current_user.role in ['admin', 'teacher'] %}
+    <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-xl">
+        <h3 class="font-bold text-sm text-emerald-900 mb-3"><i class="fa-solid fa-cloud-arrow-up me-1"></i> بارگذاری جزوه یا فایل جدید (PDF / HTML / Word)</h3>
+        <form method="POST" action="{{ url_for('handouts') }}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">عنوان جزوه:</label>
+                <input type="text" name="title" required placeholder="مثال: جزوه فصل اول فیزیک" class="w-full p-2.5 border rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">انتخاب فایل (PDF / HTML / Word / ...):</label>
+                <input type="file" name="file" required class="w-full p-1.5 border rounded-lg text-xs bg-white">
+            </div>
+            <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-gray-700 mb-1">توضیحات کوتاه:</label>
+                <input type="text" name="description" placeholder="توضیحات درباره محتوای جزوه..." class="w-full p-2.5 border rounded-lg text-sm">
+            </div>
+            <div class="md:col-span-3 text-left">
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm transition">
+                    بارگذاری فایل
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for h in handouts %}
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded text-[11px] font-bold uppercase {{ 'bg-red-100 text-red-700' if h.file_type == 'pdf' else ('bg-blue-100 text-blue-700' if h.file_type == 'html' else 'bg-gray-100 text-gray-700') }}">
+                        <i class="{{ 'fa-solid fa-file-pdf' if h.file_type == 'pdf' else ('fa-solid fa-code' if h.file_type == 'html' else 'fa-solid fa-file') }} me-1"></i>
+                        {{ h.file_type }}
+                    </span>
+                    <span class="text-[10px] text-gray-400 dir-ltr">{{ h.uploaded_at.strftime('%Y-%m-%d') }}</span>
+                </div>
+                <h3 class="font-bold text-gray-800 text-base mb-1">{{ h.title }}</h3>
+                <p class="text-xs text-gray-500 mb-3">{{ h.description or 'بدون توضیح' }}</p>
+                <p class="text-[11px] text-gray-400">مدرس: {{ h.uploaded_by.full_name }}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t">
+                <a href="{{ url_for('download_file', filename=h.file_path) }}" target="_blank" class="w-full inline-block text-center bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 rounded-lg transition">
+                    <i class="fa-solid fa-download me-1"></i> مشاهده و دریافت فایل
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-3 text-center py-8 text-gray-400 text-sm">جزوه ای بارگذاری نشده است.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

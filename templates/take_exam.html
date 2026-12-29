@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}شرکت در آزمون: {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-3xl mx-auto">
+    <div class="bg-gradient-to-r from-rose-600 to-pink-600 rounded-2xl p-6 text-white shadow-lg">
+        <h2 class="text-xl font-bold">{{ exam.title }}</h2>
+        <p class="text-xs text-rose-100 mt-1">{{ exam.description or 'لطفاً به تمامی سوالات با دقت پاسخ دهید.' }}</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('take_exam', exam_id=exam.id) }}" class="space-y-6">
+        {% for q in exam.questions %}
+        <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-3">
+            <h3 class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                <span class="bg-rose-100 text-rose-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">{{ loop.index }}</span>
+                {{ q.text }}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="A" required>
+                    <span>الف) {{ q.option_a }}</span>
+                </label>
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="B" required>
+                    <span>ب) {{ q.option_b }}</span>
+                </label>
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="C" required>
+                    <span>ج) {{ q.option_c }}</span>
+                </label>
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="D" required>
+                    <span>د) {{ q.option_d }}</span>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
+            پایان آزمون و ثبت پاسخ‌ها
+        </button>
+    </form>
+</div>
+{% endblock %}

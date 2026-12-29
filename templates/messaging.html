@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}پیام‌رسان آنلاین | LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-center border-b pb-4">
+        <div>
+            <h2 class="text-xl font-bold text-gray-800">پیام‌رسان داخلی سامانه</h2>
+            <p class="text-xs text-gray-500 mt-1">گفتگوی خصوصی بین دانش‌آموزان/استادان و چت در گروه‌های درسی</p>
+        </div>
+    </div>
+
+    <!-- Group Creation (Only for Admin & Teacher) -->
+    {% if current_user.role in ['admin', 'teacher'] %}
+    <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
+        <h3 class="font-bold text-sm text-indigo-900 mb-2"><i class="fa-solid fa-users-rectangle me-1"></i> ایجاد گروه جدید (مخصوص مدیر و استادان)</h3>
+        <form method="POST" action="{{ url_for('create_group') }}" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <input type="text" name="group_name" required placeholder="نام گروه (مثال: ریاضی فیزیک پایه دهم)" class="w-full p-2.5 border rounded-lg text-sm">
+            </div>
+            <div>
+                <select name="members" multiple class="w-full p-2 border rounded-lg text-xs h-10">
+                    {% for u in all_users %}
+                    <option value="{{ u.id }}">{{ u.full_name }} ({{ u.role }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg text-sm transition">
+                    <i class="fa-solid fa-plus me-1"></i> ساخت گروه
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Send Direct Message (DM) -->
+        <div class="bg-white p-5 rounded-xl border border-gray-200 space-y-4">
+            <h3 class="font-bold text-sm text-gray-800 flex items-center">
+                <i class="fa-solid fa-paper-plane text-blue-600 me-2"></i> ارسال پیام خصوصی
+            </h3>
+            <form method="POST" action="{{ url_for('messaging') }}" class="space-y-3">
+                <input type="hidden" name="msg_type" value="dm">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">گیرنده پیام:</label>
+                    <select name="receiver_id" required class="w-full p-2.5 border rounded-lg text-sm">
+                        {% for u in all_users %}
+                        <option value="{{ u.id }}">{{ u.full_name }} - {{ u.username }} ({{ u.role }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">متن پیام:</label>
+                    <textarea name="content" required rows="3" placeholder="متن پیام خود را بنویسید..." class="w-full p-2.5 border rounded-lg text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-sm transition">
+                    ارسال پیام خصوصی
+                </button>
+            </form>
+
+            <h4 class="font-bold text-xs text-gray-600 pt-4 border-t">تاریخچه پیام‌های خصوصی شما:</h4>
+            <div class="space-y-2 max-h-60 overflow-y-auto p-1">
+                {% for d in dms %}
+                <div class="p-3 rounded-lg text-xs {{ 'bg-indigo-50 border-r-4 border-indigo-600' if d.sender_id == current_user.id else 'bg-gray-100 border-r-4 border-gray-400' }}">
+                    <div class="font-bold text-gray-700 flex justify-between">
+                        <span>{{ d.sender.full_name }} به {{ d.receiver.full_name }}</span>
+                        <span class="text-[10px] text-gray-400">{{ d.timestamp.strftime('%H:%M') }}</span>
+                    </div>
+                    <p class="mt-1 text-gray-800">{{ d.content }}</p>
+                </div>
+                {% else %}
+                <div class="text-xs text-gray-400">هنوز پیام خصوصی ندارید.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Group Chat -->
+        <div class="bg-white p-5 rounded-xl border border-gray-200 space-y-4">
+            <h3 class="font-bold text-sm text-gray-800 flex items-center">
+                <i class="fa-solid fa-comments text-purple-600 me-2"></i> ارسال پیام در گروه
+            </h3>
+            <form method="POST" action="{{ url_for('messaging') }}" class="space-y-3">
+                <input type="hidden" name="msg_type" value="group">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">انتخاب گروه:</label>
+                    <select name="group_id" required class="w-full p-2.5 border rounded-lg text-sm">
+                        {% for g in user_groups %}
+                        <option value="{{ g.id }}">{{ g.name }}</option>
+                        {% else %}
+                        <option value="">شما عضو هیچ گروهی نیستید</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">متن پیام گروهی:</label>
+                    <textarea name="content" required rows="3" placeholder="متن پیام خود را بنویسید..." class="w-full p-2.5 border rounded-lg text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 rounded-lg text-sm transition">
+                    ارسال در گروه
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

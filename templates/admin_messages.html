@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}نظارت ارشد بر تمام پیام‌ها | LMS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-bold text-amber-900"><i class="fa-solid fa-eye me-2"></i> پنل اختصاصی نظارت مدیر ارشد</h2>
+            <p class="text-xs text-amber-700 mt-1">بر اساس الگوی درخواستی، تمامی گفتگوهای خصوصی بین دانش‌آموزان و چت‌های گروهی فقط و فقط برای مدیر ارشد قابل مشاهده است.</p>
+        </div>
+        <span class="bg-amber-600 text-white text-xs px-3 py-1.5 rounded-full font-bold">تعداد کل پیام‌ها: {{ messages|length }}</span>
+    </div>
+
+    <div class="space-y-3">
+        {% for m in messages %}
+        <div class="p-4 rounded-xl border border-gray-100 shadow-sm bg-white hover:border-indigo-200 transition">
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex items-center space-x-2 space-x-reverse text-xs">
+                    <span class="font-bold text-gray-800">{{ m.sender.full_name }} ({{ m.sender.username }})</span>
+                    {% if m.is_group %}
+                    <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">در گروه: {{ m.group.name }}</span>
+                    {% else %}
+                    <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold">پیام خصوصی به: {{ m.receiver.full_name }} ({{ m.receiver.username }})</span>
+                    {% endif %}
+                </div>
+                <span class="text-[10px] text-gray-400 dir-ltr font-mono">{{ m.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">{{ m.content }}</p>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400 text-sm">هیچ پیامی هنوز ثبت نشده است.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
