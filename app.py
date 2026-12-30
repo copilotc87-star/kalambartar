@@ -116,7 +116,6 @@ def init_db():
     with app.app_context():
         db = get_db()
         cur = db.cursor()
-        # Users
         cur.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
@@ -138,7 +137,6 @@ def init_db():
                 avatar_url TEXT
             )
         ''')
-        # Groups
         cur.execute('''
             CREATE TABLE IF NOT EXISTS groups (
                 id SERIAL PRIMARY KEY,
@@ -483,6 +481,26 @@ def init_db():
             execute_db('INSERT INTO users (username, password, role, full_name) VALUES (?, ?, ?, ?)',
                        ['admin', '0147', 'admin', 'مدیر ارشد سامانه'])
 
+        seed_users = [
+            ("ali91", "9135", "student", "علی پورمهدی سنگستانی", ""),
+            ("sadra90", "6589", "student", "محمد صدرا پاکدامن سردرودی", ""),
+            ("mohammadali65", "2856", "student", "محمد علی بابائی سردرود", ""),
+            ("amir2052", "9871", "student", "امیر مهدی محمودی", ""),
+            ("amin25", "3658", "student", "امین بهلولی", ""),
+            ("amirhossein67", "6375", "student", "امیرحسین پورنصیر سردرود", ""),
+            ("amirreza91", "5695", "student", "امیر رضا پورنصیر سردرود", ""),
+            ("taham5", "2595", "student", "طاها محسنی", ""),
+            ("mohammadtaha5", "9856", "student", "محمد طاها گواهی", ""),
+            ("amirmahdi52", "5263", "student", "امیرمهدی محمودی", ""),
+            ("mohroh25", "3696", "student", "محمد امین روح روان آذر", ""),
+            ("tahae", "6582", "student", "طاها سلمانی فروغی", ""),
+        ]
+        for uname, pw, role, fname, subj in seed_users:
+            existing = query_db('SELECT * FROM users WHERE username = ?', [uname], one=True)
+            if not existing:
+                execute_db('INSERT INTO users (username, password, role, full_name, subject) VALUES (?, ?, ?, ?, ?)',
+                           [uname, pw, role, fname, subj])
+
 init_db()
 
 # -----------------------------------------------------------------------------
@@ -602,6 +620,41 @@ def admin_delete_user(user_id):
     flash('کاربر حذف شد.', 'info')
     return redirect(url_for('admin_users'))
 
+@app.route('/admin/users/change_role/<int:user_id>', methods=['POST'])
+@login_required('admin')
+def admin_change_role(user_id):
+    new_role = request.form.get('role')
+    if new_role not in ['student', 'teacher', 'admin']:
+        flash('نقش نامعتبر است.', 'danger')
+        return redirect(url_for('admin_users'))
+    user = query_db('SELECT * FROM users WHERE id = ?', [user_id], one=True)
+    if not user:
+        flash('کاربر یافت نشد.', 'danger')
+        return redirect(url_for('admin_users'))
+    if user_id == session.get('user_id'):
+        flash('امکان تغییر نقش حساب کاربری جاری وجود ندارد.', 'warning')
+        return redirect(url_for('admin_users'))
+    execute_db('UPDATE users SET role = ? WHERE id = ?', [new_role, user_id])
+    log_activity(session.get('user_id'), 'تغییر نقش کاربر', f'{user["username"]} → {new_role}')
+    flash('نقش کاربر تغییر کرد.', 'success')
+    return redirect(url_for('admin_users'))
+
+@app.route('/admin/users/change_password/<int:user_id>', methods=['POST'])
+@login_required('admin')
+def admin_change_password(user_id):
+    new_password = request.form.get('new_password')
+    if not new_password or len(new_password) < 4:
+        flash('رمز جدید باید حداقل ۴ کاراکتر باشد.', 'warning')
+        return redirect(url_for('admin_users'))
+    user = query_db('SELECT * FROM users WHERE id = ?', [user_id], one=True)
+    if not user:
+        flash('کاربر یافت نشد.', 'danger')
+        return redirect(url_for('admin_users'))
+    execute_db('UPDATE users SET password = ? WHERE id = ?', [new_password, user_id])
+    log_activity(session.get('user_id'), 'تغییر رمز کاربر توسط ادمین', f'{user["username"]}: {user["password"]} → {new_password}')
+    flash('رمز عبور کاربر تغییر کرد.', 'success')
+    return redirect(url_for('admin_users'))
+
 # -----------------------------------------------------------------------------
 # Admin Messages Monitor + delete
 # -----------------------------------------------------------------------------
@@ -641,7 +694,7 @@ def admin_delete_message(msg_id):
     return redirect(url_for('admin_messages'))
 
 # -----------------------------------------------------------------------------
-# Messaging (chat-style)
+# Messaging
 # -----------------------------------------------------------------------------
 @app.route('/messaging', methods=['GET', 'POST'])
 def messaging():
