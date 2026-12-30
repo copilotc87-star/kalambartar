@@ -15,7 +15,6 @@ DATABASE_URL = os.environ.get('DATABASE_URL')
 if DATABASE_URL:
     if DATABASE_URL.startswith('postgres://'):
         DATABASE_URL = DATABASE_URL.replace('postgres://', 'postgresql://', 1)
-    app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL
 else:
     DATABASE = os.path.join(app.root_path, 'lms.db')
 
@@ -38,11 +37,11 @@ def save_upload(file, folder='lms'):
         return filename
 
 # -----------------------------------------------------------------------------
-# Database Helpers
+# Database Helpers (psycopg3 + sqlite3)
 # -----------------------------------------------------------------------------
 try:
-    import psycopg2
-    import psycopg2.extras
+    import psycopg
+    from psycopg.rows import dict_row
     USE_PG = bool(DATABASE_URL)
 except Exception:
     USE_PG = False
@@ -51,7 +50,7 @@ def get_db():
     db = getattr(g, '_database', None)
     if db is None:
         if USE_PG:
-            db = g._database = psycopg2.connect(DATABASE_URL)
+            db = g._database = psycopg.connect(DATABASE_URL)
             db.autocommit = True
         else:
             db = g._database = sqlite3.connect(DATABASE)
@@ -73,7 +72,7 @@ def query_db(query, args=(), one=False):
     db = get_db()
     q = _adapt_query(query)
     if USE_PG:
-        cur = db.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        cur = db.cursor(row_factory=dict_row)
     else:
         cur = db.cursor()
     cur.execute(q, args)
@@ -117,6 +116,7 @@ def init_db():
     with app.app_context():
         db = get_db()
         cur = db.cursor()
+        # Users
         cur.execute('''
             CREATE TABLE IF NOT EXISTS users (
                 id SERIAL PRIMARY KEY,
@@ -138,6 +138,7 @@ def init_db():
                 avatar_url TEXT
             )
         ''')
+        # Groups
         cur.execute('''
             CREATE TABLE IF NOT EXISTS groups (
                 id SERIAL PRIMARY KEY,
