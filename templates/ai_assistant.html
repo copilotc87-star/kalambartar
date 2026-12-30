@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}دستیار هوشمند | LMS{% endblock %}
+{% block content %}
+<div class="space-y-6 max-w-2xl mx-auto">
+  <h2 class="text-xl font-bold text-gray-800">🤖 دستیار هوشمند راهنما</h2>
+  <form method="POST" action="{{ url_for('ai_assistant') }}" class="space-y-3">
+    <textarea name="question" rows="2" required placeholder="سوال خود را بنویسید..." class="w-full p-3 border rounded-xl text-sm"></textarea>
+    <button type="submit" class="bg-indigo-600 text-white font-bold px-6 py-2 rounded-lg text-sm">بپرسید</button>
+  </form>
+  {% if answer %}
+  <div class="bg-green-50 border border-green-200 p-4 rounded-xl text-sm">
+    <div class="font-bold text-green-800 mb-1">پاسخ دستیار:</div>
+    {{ answer }}
+  </div>
+  {% endif %}
+  <div class="space-y-2">
+    {% for h in history %}
+    <div class="bg-gray-50 p-3 rounded-xl text-xs">
+      <div class="font-bold text-gray-700">س: {{ h.question }}</div>
+      <div class="text-gray-600 mt-1">ج: {{ h.answer }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

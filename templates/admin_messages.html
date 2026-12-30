@@ -1,17 +1,14 @@
 {% extends "base.html" %}
-
 {% block title %}نظارت ارشد بر تمام پیام‌ها | LMS{% endblock %}
-
 {% block content %}
 <div class="space-y-6">
     <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
         <div>
             <h2 class="text-lg font-bold text-amber-900"><i class="fa-solid fa-eye me-2"></i> پنل اختصاصی نظارت مدیر ارشد</h2>
-            <p class="text-xs text-amber-700 mt-1">بر اساس الگوی درخواستی، تمامی گفتگوهای خصوصی بین دانش‌آموزان و چت‌های گروهی فقط و فقط برای مدیر ارشد قابل مشاهده است.</p>
+            <p class="text-xs text-amber-700 mt-1">تمامی گفتگوهای خصوصی و گروهی فقط برای مدیر ارشد قابل مشاهده است.</p>
         </div>
         <span class="bg-amber-600 text-white text-xs px-3 py-1.5 rounded-full font-bold">تعداد کل پیام‌ها: {{ messages|length }}</span>
     </div>
-
     <div class="space-y-3">
         {% for m in messages %}
         <div class="p-4 rounded-xl border border-gray-100 shadow-sm bg-white hover:border-indigo-200 transition">
@@ -27,6 +24,11 @@
                 <span class="text-[10px] text-gray-400 dir-ltr font-mono">{{ m.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
             </div>
             <p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">{{ m.content }}</p>
+            <div class="mt-2 text-left">
+                <a href="{{ url_for('admin_delete_message', msg_id=m.id) }}" onclick="return confirm('حذف این پیام؟');" class="text-red-500 hover:text-red-700 text-xs font-bold">
+                    <i class="fa-solid fa-trash me-1"></i> حذف پیام
+                </a>
+            </div>
         </div>
         {% else %}
         <div class="text-center py-8 text-gray-400 text-sm">هیچ پیامی هنوز ثبت نشده است.</div>

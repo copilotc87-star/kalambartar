@@ -1,13 +1,17 @@
 {% extends "base.html" %}
-
 {% block title %}شرکت در آزمون: {{ exam.title }}{% endblock %}
-
 {% block content %}
 <div class="space-y-6 max-w-3xl mx-auto">
     <div class="bg-gradient-to-r from-rose-600 to-pink-600 rounded-2xl p-6 text-white shadow-lg">
         <h2 class="text-xl font-bold">{{ exam.title }}</h2>
         <p class="text-xs text-rose-100 mt-1">{{ exam.description or 'لطفاً به تمامی سوالات با دقت پاسخ دهید.' }}</p>
     </div>
+
+    {% if exam.duration_minutes and exam.duration_minutes > 0 %}
+    <div class="bg-red-100 border border-red-300 text-red-800 font-bold text-center p-3 rounded-xl">
+        ⏱️ زمان باقی‌مانده: <span id="timer" class="font-mono text-lg">--:--</span>
+    </div>
+    {% endif %}
 
     <form method="POST" action="{{ url_for('take_exam', exam_id=exam.id) }}" class="space-y-6">
         {% for q in exam.questions %}
@@ -16,6 +20,21 @@
                 <span class="bg-rose-100 text-rose-700 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">{{ loop.index }}</span>
                 {{ q.text }}
             </h3>
+            {% if q.image_url %}
+            <img src="{{ q.image_url if q.image_url.startswith('http') else url_for('download_file', filename=q.image_url) }}" class="max-h-60 rounded-lg border" alt="تصویر سوال">
+            {% endif %}
+            {% if q.qtype == 'tf' %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="A" required>
+                    <span>صحیح</span>
+                </label>
+                <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
+                    <input type="radio" name="q_{{ q.id }}" value="B" required>
+                    <span>غلط</span>
+                </label>
+            </div>
+            {% else %}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 <label class="flex items-center space-x-2 space-x-reverse p-3 rounded-lg border hover:bg-rose-50 cursor-pointer text-xs">
                     <input type="radio" name="q_{{ q.id }}" value="A" required>
@@ -34,12 +53,25 @@
                     <span>د) {{ q.option_d }}</span>
                 </label>
             </div>
+            {% endif %}
         </div>
         {% endfor %}
-
         <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg transition">
             پایان آزمون و ثبت پاسخ‌ها
         </button>
     </form>
 </div>
+
+{% if exam.duration_minutes and exam.duration_minutes > 0 %}
+<script>
+let remaining = {{ exam.duration_minutes }} * 60;
+const timerEl = document.getElementById('timer');
+const form = document.querySelector('form');
+setInterval(() => {
+    if (remaining <= 0) { form.submit(); return; }
+    remaining--;
+    timerEl.textContent = String(Math.floor(remaining/60)).padStart(2,'0') + ':' + String(remaining%60).padStart(2,'0');
+}, 1000);
+</script>
+{% endif %}
 {% endblock %}

@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}نمره‌دهی و کارنامه تحصیلی | LMS{% endblock %}
-
 {% block content %}
 <div class="space-y-6">
     <div class="flex justify-between items-center border-b pb-4">
@@ -45,7 +43,6 @@
     {% endif %}
 
     {% if current_user.role == 'student' %}
-    <!-- Student Personal Report Card Header -->
     <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 rounded-2xl text-white flex justify-between items-center shadow-lg">
         <div>
             <h3 class="text-xl font-bold">کارنامه تحصیلی: {{ current_user.full_name }}</h3>
@@ -68,6 +65,7 @@
                     <th class="p-3">استاد ثبت‌کننده</th>
                     <th class="p-3">تاریخ ثبت</th>
                     <th class="p-3">توضیحات</th>
+                    {% if current_user.role in ['admin', 'teacher'] %}<th class="p-3">عملیات</th>{% endif %}
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -81,10 +79,17 @@
                     <td class="p-3 text-xs text-gray-500">{{ g.teacher.full_name }}</td>
                     <td class="p-3 text-xs text-gray-400 dir-ltr font-mono">{{ g.date_recorded }}</td>
                     <td class="p-3 text-xs text-gray-500">{{ g.notes or '-' }}</td>
+                    {% if current_user.role in ['admin', 'teacher'] %}
+                    <td class="p-3">
+                        <a href="{{ url_for('delete_grade', grade_id=g.id) }}" onclick="return confirm('حذف این نمره؟');" class="text-red-500 hover:text-red-700 text-xs font-bold">
+                            <i class="fa-solid fa-trash me-1"></i> حذف
+                        </a>
+                    </td>
+                    {% endif %}
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="6" class="p-6 text-center text-gray-400">هیچ نمره‌ای در کارنامه ثبت نشده است.</td>
+                    <td colspan="7" class="p-6 text-center text-gray-400">هیچ نمره‌ای در کارنامه ثبت نشده است.</td>
                 </tr>
                 {% endfor %}
             </tbody>

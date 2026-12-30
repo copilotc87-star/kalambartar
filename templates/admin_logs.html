@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}لاگ تغییرات | LMS{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <h2 class="text-xl font-bold text-gray-800">لاگ تمام تغییرات کاربران</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-right border rounded-lg overflow-hidden">
+      <thead class="bg-gray-100 text-gray-700 text-xs font-bold">
+        <tr>
+          <th class="p-3">کاربر</th>
+          <th class="p-3">عملیات</th>
+          <th class="p-3">جزئیات</th>
+          <th class="p-3">زمان</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for l in logs %}
+        <tr class="hover:bg-gray-50">
+          <td class="p-3 font-bold text-gray-800">{{ l.user.full_name }} ({{ l.user.username }})</td>
+          <td class="p-3 text-indigo-700 font-bold">{{ l.action }}</td>
+          <td class="p-3 text-xs text-gray-600">{{ l.details or '-' }}</td>
+          <td class="p-3 text-xs text-gray-400 dir-ltr font-mono">{{ l.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="p-6 text-center text-gray-400">لاگی ثبت نشده است.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
